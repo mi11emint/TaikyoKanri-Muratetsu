@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>マンション退去工程管理</title>
+    <style>
+        /* 全体のデザイン調整（スマホ向け） */
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f7ea;
+            color: #333;
+        }
+        header {
+            background-color: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        /* タブの切り替え部分 */
+        .tab-menu {
+            display: flex;
+            background-color: #34495e;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            color: #bbb;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 1rem;
+        }
+        .tab-btn.active {
+            color: white;
+            font-weight: bold;
+            border-bottom: 3px solid #3498db;
+            background-color: #2c3e50;
+        }
+        .tab-content {
+            display: none;
+            padding: 15px;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        /* 部屋一覧カードのデザイン */
+        .room-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .room-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 8px;
+            margin-bottom: 8px;
+        }
+        .room-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .status-badge {
+            background-color: #e67e22;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+        .room-info p {
+            margin: 5px 0;
+            font-size: 0.9rem;
+        }
+        /* 詳細（アコーディオン）部分 */
+        .room-detail {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #ccc;
+            background-color: #fafafa;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        /* 修理項目の消込（取り消し線）用 */
+        .completed {
+            text-decoration: line-through;
+            color: #aaa;
+        }
+        /* 簡易カレンダーのデザイン */
+        .calendar-view {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .calendar-day {
+            border-bottom: 1px solid #eee;
+            padding: 10px 0;
+        }
+        .calendar-date {
+            font-weight: bold;
+            color: #3498db;
+            margin-bottom: 5px;
+        }
+        .schedule-item {
+            background: #e8f4fd;
+            border-left: 4px solid #3498db;
+            padding: 5px 8px;
+            margin: 3px 0;
+            font-size: 0.85rem;
+            border-radius: 0 4px 4px 0;
+        }
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 8px 0;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <header>マンション退去工程管理</header>
+
+    <div class="tab-menu">
+        <button class="tab-btn active" onclick="switchTab('list')">部屋一覧</button>
+        <button class="tab-btn" onclick="switchTab('calendar')">工程カレンダー</button>
+    </div>
+
+    <div id="tab-list" class="tab-content active">
+        <div class="room-card">
+            <div class="room-header">
+                <div class="room-title">元麻布ヒルズ 201号室</div>
+                <span class="status-badge">改装中</span>
+            </div>
+            <div class="room-info">
+                <p><strong>退去日:</strong> 2026/06/20</p>
+                <p><strong>入居予定日:</strong> 2026/07/10</p>
+            </div>
+            
+            <div class="room-detail">
+                <h4>修理・工程詳細（チェックで消込）</h4>
+                <label class="checkbox-label">
+                    <input type="checkbox" onchange="toggleComplete(this)">
+                    <span>クロス張替 (6/25) - 山田内装</span>
+                </label>
+                <label class="checkbox-label">
+                    <input type="checkbox" onchange="toggleComplete(this)">
+                    <span>ハウスクリーニング (6/28) - クリーン美装</span>
+                </label>
+                <label class="checkbox-label">
+                    <input type="checkbox" onchange="toggleComplete(this)">
+                    <span>完了点検日 (6/29)</span>
+                </label>
+                <label class="checkbox-label">
+                    <input type="checkbox" onchange="toggleComplete(this)">
+                    <span>鍵交換日 (7/01)</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="room-card">
+            <div class="room-header">
+                <div class="room-title">六本木レジデンス 505号室</div>
+                <span class="status-badge" style="background-color: #9b59b6;">美装前</span>
+            </div>
+            <div class="room-info">
+                <p><strong>退去日:</strong> 2026/06/18</p>
+                <p><strong>入居予定日:</strong> 2026/07/05</p>
+            </div>
+            <div class="room-detail">
+                <h4>修理・工程詳細</h4>
+                <label class="checkbox-label">
+                    <input type="checkbox" onchange="toggleComplete(this)">
+                    <span>パッキン交換 (6/24) - 佐藤設備</span>
+                </label>
+                <label class="checkbox-label">
+                    <input type="checkbox" onchange="toggleComplete(this)">
+                    <span>美装・清掃 (6/26) - クリーン美装</span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-calendar" class="tab-content">
+        <div class="calendar-view">
+            <h3>今後の修理スケジュール</h3>
+            
+            <div class="calendar-day">
+                <div class="calendar-date">2026年6月24日 (水)</div>
+                <div class="schedule-item">六本木 505 / パッキン交換（佐藤設備）</div>
+            </div>
+            
+            <div class="calendar-day">
+                <div class="calendar-date">2026年6月25日 (木)</div>
+                <div class="schedule-item">元麻布 201 / クロス張替（山田内装）</div>
+            </div>
+
+            <div class="calendar-day">
+                <div class="calendar-date">2026年6月26日 (金)</div>
+                <div class="schedule-item">六本木 505 / 美装・清掃（クリーン美装）</div>
+            </div>
+            
+            <div class="calendar-day">
+                <div class="calendar-date">2026年6月28日 (日)</div>
+                <div class="schedule-item">元麻布 201 / ハウスクリーニング（クリーン美装）</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // タブ切り替えの機能
+        function switchTab(tabName) {
+            // 一旦すべてのタブコンテンツとボタンの活動状態を解除
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            
+            // 選択されたタブを表示
+            document.getElementById('tab-' + tabName).classList.add('active');
+            
+            // ボタンを活性化（クリックされたボタンにactiveクラスをつける）
+            event.target.classList.add('active');
+        }
+
+        // チェックボックスによる消込（取り消し線）機能
+        function toggleComplete(checkbox) {
+            const labelText = checkbox.nextElementSibling;
+            if (checkbox.checked) {
+                labelText.classList.add('completed');
+            } else {
+                labelText.classList.remove('completed');
+            }
+        }
+    </script>
+</body>
+</html>
